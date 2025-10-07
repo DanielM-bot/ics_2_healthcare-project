@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Chat</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#f4f4f4; margin:0; }
+        .container { max-width: 800px; margin: 30px auto; background:#fff; padding: 20px; border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+        .chat { height: 420px; overflow-y: auto; border:1px solid #ddd; border-radius:6px; padding: 12px; background:#fafafa; }
+        .msg { margin: 10px 0; padding: 10px 12px; border-radius:8px; max-width: 70%; }
+        .doctor { background:#007bff; color:#fff; margin-left:auto; }
+        .patient { background:#e9ecef; color:#000; margin-right:auto; }
+        .row { display:flex; gap:10px; margin-top:12px; }
+        input, select { padding:8px; border:1px solid #ccc; border-radius:4px; }
+        button { padding:8px 14px; background:#28a745; color:#fff; border:none; border-radius:4px; cursor:pointer; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+    <nav class="navbar" style="width:100%; background:#007bff; padding:10px 0; text-align:center;">
+        <a href="index.html" style="color:#fff; text-decoration:none; padding:10px 20px;">Home</a>
+        <a href="appointments.html" style="color:#fff; text-decoration:none; padding:10px 20px;">Book Appointment</a>
+        <a href="doctor-login.html" style="color:#fff; text-decoration:none; padding:10px 20px;">Doctor Portal</a>
+    </nav>
+</head>
+<body>
+    <div class="container">
+        <h2>Message Your Doctor</h2>
+        <div class="row">
+            <input id="patientName" placeholder="Your name" style="flex:1">
+            <select id="doctorId">
+                <option value="">Select doctor</option>
+            </select>
+            <button onclick="loadConversation()" style="background:#17a2b8;">Load</button>
+        </div>
+        <div id="chat" class="chat"></div>
+        <div class="row">
+            <input id="message" placeholder="Type your message..." style="flex:1">
+            <button onclick="sendPatientMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+    async function fetchDoctors() {
+        try {
+            const res = await fetch('http://localhost:5000/api/doctors');
+            const doctors = await res.json();
+            const select = document.getElementById('doctorId');
+            doctors.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.id; opt.textContent = `${d.name} (${d.specialization})`;
+                select.appendChild(opt);
+            });
+        } catch (e) { console.error(e); }
+    }
+
+    function renderMessages(messages) {
+        const chat = document.getElementById('chat');
+        if (!messages || messages.length === 0) { chat.innerHTML = '<p>No messages yet.</p>'; return; }
+        chat.innerHTML = '';
+        messages.forEach(m => {
+            const div = document.createElement('div');
+            div.className = `msg ${m.sender_type === 'doctor' ? 'doctor' : 'patient'}`;
+            const t = new Date(m.timestamp).toLocaleString();
+            div.innerHTML = `<div style="font-weight:bold;">${m.sender_type === 'doctor' ? 'Doctor' : m.patient_name}</div><div>${m.message}</div><div style="font-size:12px;opacity:.7;margin-top:4px;">${t}</div>`;
+            chat.appendChild(div);
+        });
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function loadConversation() {
+        const name = document.getElementById('patientName').value.trim();
+        if (!name) { alert('Enter your name'); return; }
+        try {
+            const res = await fetch(`http://localhost:5000/api/conversations/${encodeURIComponent(name)}`);
+            const messages = await res.json();
+            renderMessages(messages);
+        } catch (e) { console.error(e); }
+    }
+
+    async function sendPatientMessage() {
+        const name = document.getElementById('patientName').value.trim();
+        const doctorId = document.getElementById('doctorId').value || null;
+        const msg = document.getElementById('message').value.trim();
+        if (!name || !msg) { return; }
+        try {
+            const res = await fetch('http://localhost:5000/api/conversations', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patient_name: name, doctor_id: doctorId ? parseInt(doctorId) : null, message: msg, sender_type: 'patient' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('message').value = '';
+                loadConversation();
+            } else { alert('Failed to send'); }
+        } catch (e) { console.error(e); }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchDoctors();
+        const input = document.getElementById('message');
+        if (input) {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendPatientMessage();
+                }
+            });
+        }
+    });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Checker - DANTE CARE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .symptom-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .symptom-card:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-3px);
+        }
+        .selected-symptom {
+            background-color: #e3f2fd;
+            border-color: #0d6efd;
+        }
+        .pain-scale {
+            width: 100%;
+            margin: 20px 0;
+        }
+        .pain-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            max-width: 80%;
+        }
+        .user-message {
+            background-color: #007bff;
+            color: white;
+            margin-left: auto;
+        }
+        .bot-message {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+        }
+        .typing-indicator {
+            display: none;
+            margin-bottom: 1rem;
+        }
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #007bff;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: typing 1s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">DANTE CARE</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="symptoms.html">Check Symptoms</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="appointments.html">Book Appointment</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <!-- Language Selection -->
+                        <!-- Language Selection -->
+                        <div class="mb-4" id="languageSelector">
+                            <h5 class="text-center">Choose Your Language / Chagua Lugha Yako</h5>
+                            <div class="d-flex justify-content-center gap-3 mb-3">
+                                <button class="btn btn-primary btn-lg" onclick="setLanguage('English')">
+                                    English
+                                </button>
+                                <button class="btn btn-primary btn-lg" onclick="setLanguage('Kiswahili')">
+                                    Kiswahili
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Basic Information -->
+                        <div class="mb-4" id="basicInfoSection" style="display: none;">
+                            <h5 id="basicInfoTitle">Basic Information</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="age" class="form-label" id="ageLabel">Age</label>
+                                        <input type="number" class="form-control" id="age" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label" id="genderLabel">Gender</label>
+                                        <div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="gender" id="male" value="male" required>
+                                                <label class="form-check-label" for="male" id="maleLabel">Male</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="gender" id="female" value="female">
+                                                <label class="form-check-label" for="female" id="femaleLabel">Female</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Common Symptoms -->
+                        <div class="mb-4">
+                            <h5>Common Symptoms</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="symptom-card card mb-2 p-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="fever" id="fever">
+                                            <label class="form-check-label" for="fever">Fever</label>
+                                        </div>
+                                    </div>
+                                    <div class="symptom-card card mb-2 p-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="headache" id="headache">
+                                            <label class="form-check-label" for="headache">Headache</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="symptom-card card mb-2 p-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="cough" id="cough">
+                                            <label class="form-check-label" for="cough">Cough</label>
+                                        </div>
+                                    </div>
+                                    <div class="symptom-card card mb-2 p-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="fatigue" id="fatigue">
+                                            <label class="form-check-label" for="fatigue">Fatigue</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="symptom-card card mb-2 p-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="nausea" id="nausea">
+                                            <label class="form-check-label" for="nausea">Nausea</label>
+                                        </div>
+                                    </div>
+                                    <div class="symptom-card card mb-2 p-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="dizziness" id="dizziness">
+                                            <label class="form-check-label" for="dizziness">Dizziness</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pain Scale -->
+                        <div class="mb-4">
+                            <h5 id="painScaleTitle">Pain Scale</h5>
+                            <input type="range" class="pain-scale" id="painScale" min="0" max="10" step="1" value="5">
+                            <div class="pain-labels">
+                                <span id="noPainLabel">No Pain</span>
+                                <span id="moderateLabel">Moderate</span>
+                                <span id="severePainLabel">Severe Pain</span>
+                            </div>
+                            <div class="text-center mt-2">
+                                <span id="painValue">5</span>
+                            </div>
+                        </div>
+
+                        <!-- Duration -->
+                        <div class="mb-4">
+                            <h5 id="durationTitle">Symptom Duration</h5>
+                            <select class="form-select" id="duration" required>
+                                <option value="">Select duration...</option>
+                                <option value="hours">Less than 24 hours</option>
+                                <option value="days">Few days</option>
+                                <option value="week">About a week</option>
+                                <option value="weeks">Several weeks</option>
+                                <option value="month">More than a month</option>
+                            </select>
+                        </div>
+
+                        <!-- Completion Button -->
+                        <div class="text-center mb-4">
+                            <button type="button" class="btn btn-success btn-lg" onclick="completeInformation()" id="completeInfoBtn">Done - Complete Information</button>
+                        </div>
+
+                        <!-- AI Health Assistant -->
+                        <div class="ai-assistant mt-4" style="display: none;" id="aiAssistant">
+                            <h5 id="aiAssistantTitle">AI Health Assistant</h5>
+                            <div class="chat-container" id="chatContainer">
+                                <div class="text-center text-muted p-3" id="initialMessage">
+                                    <p id="welcomeMessage">Hello! I'm your AI health assistant. I'll help analyze your symptoms and provide guidance.</p>
+                                    <p id="instructionMessage">Please describe your symptoms in detail, and I'll ask follow-up questions if needed.</p>
+                                </div>
+                            </div>
+                            <div class="typing-indicator" id="typingIndicator" style="display: none; justify-content: flex-start; margin: 10px 0;">
+                                <span style="background-color: #6c757d;"></span>
+                                <span style="background-color: #6c757d; animation-delay: 0.2s;"></span>
+                                <span style="background-color: #6c757d; animation-delay: 0.4s;"></span>
+                            </div>
+                            <div class="input-group mt-3">
+                                <input type="text" class="form-control" id="userInput" 
+                                       placeholder="ANSWER THE QUESTIONS OF THE AI..." 
+                                       onkeypress="if(event.key === 'Enter') sendMessage()">
+                                <button class="btn btn-primary" type="button" onclick="sendMessage()">
+                                    <span id="sendButtonText">Send</span>
+                                    <span id="sendingSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                </button>
+                            </div>
+                            <div class="text-center mt-3">
+                                <button type="button" class="btn btn-warning" onclick="resetChat()">Reset Chat</button>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <div id="buttonContainer">
+                                <button type="button" id="checkSymptomsBtn" class="btn btn-primary btn-lg me-3" style="display: none;">🤖 AI Diagnosis</button>
+                                <button type="button" class="btn btn-secondary btn-lg" onclick="resetForm()">🔄 Reset Form</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>MediCare Plus</h5>
+                    <p>Your trusted healthcare partner</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="symptoms.html" class="text-light">Symptom Checker</a></li>
+                        <li><a href="appointments.html" class="text-light">Book Appointment</a></li>
+                        <li><a href="doctor-login.html" class="text-light">Doctor Portal</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Emergency Contact</h5>
+                    <p>Hotline: 1-800-MEDICARE</p>
+                    <p>Email: emergency@medicare-plus.com</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+        
+        // Simple i18n map for chat prompts and form labels
+        const i18n = {
+            English: {
+                choose_language: 'Please choose your preferred language: English or Kiswahili.',
+                language_set: (lang) => `Language set to ${lang}.`,
+                complete_info_first: 'Please complete all the information above and click "Done - Complete Information" before we can proceed with the health assessment.',
+                ask_name: 'Great! I have all the information I need. Now, could you please tell me your full name?',
+                thank_you_ask_details: (name) => `Thank you, ${name}. Now, please provide a detailed description of your symptoms and any other relevant information about your condition. This will help me give you better health advice.`,
+                error_generic: 'Sorry, I encountered an error. Please try again.',
+                input_placeholder: 'ANSWER THE QUESTIONS OF THE AI...',
+                ai_assistant: 'AI Health Assistant',
+                welcome_message: 'Hello! I\'m your AI health assistant. I\'ll help analyze your symptoms and provide guidance.',
+                instruction_message: 'Please describe your symptoms in detail, and I\'ll ask follow-up questions if needed.',
+                reset_chat: 'Reset Chat',
+                // Form labels
+                basic_info: 'Basic Information',
+                age: 'Age',
+                gender: 'Gender',
+                male: 'Male',
+                female: 'Female',
+                common_symptoms: 'Common Symptoms',
+                pain_scale: 'Pain Scale',
+                no_pain: 'No Pain',
+                moderate: 'Moderate',
+                severe_pain: 'Severe Pain',
+                duration: 'Symptom Duration',
+                done_button: 'Done - Complete Information'
+            },
+            Kiswahili: {
+                choose_language: 'Tafadhali chagua lugha: Kiingereza au Kiswahili.',
+                language_set: (lang) => `Lugha imewekwa kuwa ${lang}.`,
+                complete_info_first: 'Tafadhali jaza taarifa zote hapo juu kisha bonyeza "Done - Complete Information" kabla tuendelee na tathmini ya kiafya.',
+                ask_name: 'Vizuri! Nimepokea taarifa zako. Tafadhali niambie jina lako kamili?',
+                thank_you_ask_details: (name) => `Asante, ${name}. Sasa toa maelezo ya kina kuhusu dalili zako na taarifa nyingine muhimu kuhusu hali yako ili nipate kukushauri vyema.`,
+                error_generic: 'Samahani, kumetokea hitilafu. Tafadhali jaribu tena.',
+                input_placeholder: 'JIBU MASWALI YA AI HAPA...',
+                ai_assistant: 'Msaidizi wa Afya wa AI',
+                welcome_message: 'Habari! Mimi ni msaidizi wako wa afya wa AI. Nitasaidia kuchambua dalili zako na kutoa mwongozo.',
+                instruction_message: 'Tafadhali eleza dalili zako kwa undani, na nitauliza maswali ya ziada ikiwa ni lazima.',
+                reset_chat: 'Anza Upya',
+                // Form labels
+                basic_info: 'Taarifa za Msingi',
+                age: 'Umri',
+                gender: 'Jinsia',
+                male: 'Mwanaume',
+                female: 'Mwanamke',
+                common_symptoms: 'Dalili za Kawaida',
+                pain_scale: 'Kiwango cha Maumivu',
+                no_pain: 'Hakuna Maumivu',
+                moderate: 'Wastani',
+                severe_pain: 'Maumivu Makali',
+                duration: 'Muda wa Dalili',
+                done_button: 'Imekamilika - Jaza Taarifa'
+            }
+        };
+
+        function t(key, ...args) {
+            const lang = selectedLanguage || 'English';
+            const phrase = i18n[lang][key];
+            return typeof phrase === 'function' ? phrase(...args) : phrase;
+        }
+
+        function addMessage(message, isUser = false) {
+            const chatContainer = document.querySelector('.chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            // Convert newlines to <br> and preserve other whitespace
+            const formattedMessage = message
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+            messageDiv.innerHTML = formattedMessage;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatContainer = document.querySelector('.chat-container');
+            
+            // Remove any existing typing indicator
+            const existingIndicator = document.getElementById('typing-indicator');
+            if (existingIndicator) {
+                existingIndicator.remove();
+            }
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'typing-indicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        let conversationState = 'checking_info'; // States: checking_info, asking_name, asking_elaboration
+        let patientName = '';
+        let selectedLanguage = 'English';
+        let conversationId = 'conv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        let isWaitingForResponse = false; // Track if we're waiting for a response
+
+        // Function to reset conversation state
+        function resetConversation() {
+            conversationState = 'checking_info';
+            patientName = '';
+            selectedLanguage = '';
+            conversationId = 'conv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            console.log('Conversation reset to:', conversationState);
+        }
+
+        // Initialize conversation state when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            resetConversation();
+            console.log('Page loaded, conversation state initialized to:', conversationState);
+            updateFormLabels();
+            
+        });
+
+        function setLanguage(lang) {
+            selectedLanguage = lang;
+            
+            // Hide language selector
+            const selector = document.getElementById('languageSelector');
+            if (selector) {
+                selector.style.display = 'none';
+            }
+            
+            // Show basic information section
+            const basicInfoSection = document.getElementById('basicInfoSection');
+            if (basicInfoSection) {
+                basicInfoSection.style.display = 'block';
+                
+                // Clear any existing welcome message
+                const existingWelcome = basicInfoSection.querySelector('.alert-info');
+                if (existingWelcome) {
+                    existingWelcome.remove();
+                }
+                
+                // Show welcome message in the selected language
+                const welcomeMessage = lang === 'English' 
+                    ? 'Please fill in your information below.'
+                    : 'Tafadhali jaza taarifa zako hapo chini.';
+                    
+                // Create and insert welcome message
+                const welcomeDiv = document.createElement('div');
+                welcomeDiv.className = 'alert alert-info mb-4';
+                welcomeDiv.textContent = welcomeMessage;
+                basicInfoSection.insertBefore(welcomeDiv, basicInfoSection.firstChild);
+                
+                // Ensure the form is visible
+                const form = basicInfoSection.querySelector('form');
+                if (form) {
+                    form.style.display = 'block';
+                }
+            }
+            
+            // Update form labels and placeholders
+            updateFormLabels();
+            
+            // Update the AI assistant interface
+            updateAIAssistantInterface();
+            
+            // Update input placeholders
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                if (input.id === 'age') {
+                    input.placeholder = lang === 'English' ? 'Enter your age' : 'Weka umri wako';
+                } else if (input.name === 'gender') {
+                    // Update gender labels
+                    const label = input.nextElementSibling;
+                    if (label && label.tagName === 'LABEL') {
+                        label.textContent = lang === 'English' 
+                            ? (input.value === 'male' ? 'Male' : 'Female')
+                            : (input.value === 'male' ? 'Mwanaume' : 'Mwanamke');
+                    }
+                }
+            });
+        }
+
+        function updateAIAssistantInterface() {
+            // Update AI assistant title
+            const aiTitle = document.getElementById('aiAssistantTitle');
+            if (aiTitle) {
+                aiTitle.textContent = t('ai_assistant');
+            }
+            
+            // Update welcome and instruction messages
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            const instructionMessage = document.getElementById('instructionMessage');
+            if (welcomeMessage) {
+                welcomeMessage.textContent = t('welcome_message');
+            }
+            if (instructionMessage) {
+                instructionMessage.textContent = t('instruction_message');
+            }
+            
+            // Update input placeholder
+            const userInput = document.getElementById('userInput');
+            if (userInput) {
+                userInput.placeholder = t('input_placeholder');
+            }
+            
+            // Update reset chat button
+            const resetButton = document.querySelector('[onclick="resetChat()"]');
+            if (resetButton) {
+                resetButton.textContent = t('reset_chat');
+            }
+        }
+
+        function updateFormLabels() {
+            // Update form labels based on selected language
+            const labels = {
+                'basicInfoTitle': 'basic_info',
+                'ageLabel': 'age',
+                'genderLabel': 'gender',
+                'maleLabel': 'male',
+                'femaleLabel': 'female',
+                'painScaleTitle': 'pain_scale',
+                'noPainLabel': 'no_pain',
+                'moderateLabel': 'moderate',
+                'severePainLabel': 'severe_pain',
+                'durationTitle': 'duration',
+                'symptomsTitle': 'common_symptoms',
+                'symptomDurationLabel': 'symptom_duration'
+            };
+            
+            // Update all labels
+            Object.entries(labels).forEach(([id, key]) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = t(key);
+                }
+            });
+            
+            // Update buttons
+            const buttons = {
+                'completeInfoBtn': 'done_button',
+                'checkSymptomsBtn': 'check_symptoms',
+                'resetBtn': 'reset_form'
+            };
+            
+            Object.entries(buttons).forEach(([id, key]) => {
+                const element = document.getElementById(id) || 
+                              document.querySelector(`[onclick*="${id}"]`);
+                if (element) {
+                    element.textContent = t(key);
+                }
+            });
+            
+            // Update placeholders
+            const placeholders = {
+                'age': selectedLanguage === 'English' ? 'Enter your age' : 'Weka umri wako',
+                'symptomDuration': selectedLanguage === 'English' ? 'Select duration' : 'Chagua muda'
+            };
+            
+            Object.entries(placeholders).forEach(([id, text]) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.placeholder = text;
+                }
+            });
+        }
+
+        // Function to complete information and start AI conversation
+        function completeInformation() {
+            const age = document.getElementById('age').value;
+            const gender = document.querySelector('input[name="gender"]:checked')?.value;
+            const selectedSymptoms = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+            const duration = document.getElementById('duration').value;
+
+            // Check if all required information is provided
+            if (!age || !gender || selectedSymptoms.length === 0 || !duration) {
+                const errorMsg = selectedLanguage === 'Kiswahili' 
+                    ? 'Tafadhali jaza taarifa zote: Umri, Jinsia, angalau dalili moja, na Muda.'
+                    : 'Please complete all required information: Age, Gender, at least one symptom, and Duration.';
+                alert(errorMsg);
+                return;
+            }
+
+            // All info is complete, show AI assistant and start conversation
+            const aiAssistant = document.getElementById('aiAssistant');
+            if (aiAssistant) {
+                aiAssistant.style.display = 'block';
+            }
+
+            // Clear chat and start with welcome message
+            const chatContainer = document.querySelector('.chat-container');
+            if (chatContainer) {
+                chatContainer.innerHTML = '';
+                
+                // Add welcome message in selected language
+                const welcomeMsg = selectedLanguage === 'Kiswahili'
+                    ? 'Habari! Mimi ni msaidizi wako wa afya wa AI. Nitasaidia kuchambua dalili zako na kutoa mwongozo.'
+                    : 'Hello! I\'m your AI health assistant. I\'ll help analyze your symptoms and provide guidance.';
+                addMessage(welcomeMsg, false);
+                
+                // Ask for name
+                conversationState = 'asking_name';
+                const nameQuestion = selectedLanguage === 'Kiswahili'
+                    ? 'Tafadhali niambie jina lako kamili.'
+                    : 'Please tell me your full name.';
+                addMessage(nameQuestion, false);
+            }
+            
+            // Hide the "Done" button and show AI Diagnosis button
+            const completeBtn = document.getElementById('completeInfoBtn');
+            if (completeBtn) {
+                completeBtn.style.display = 'none';
+            }
+            
+            const checkSymptomsBtn = document.getElementById('checkSymptomsBtn');
+            if (checkSymptomsBtn) {
+                checkSymptomsBtn.style.display = 'inline-block';
+            }
+            
+            // Scroll to chat area
+            document.getElementById('chatContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function sendMessage() {
+            if (isWaitingForResponse) return;
+            
+            const userInput = document.getElementById('userInput');
+            const message = userInput.value.trim();
+            
+            if (message === '') return;
+            
+            // Add user message to chat
+            addMessage(message, true);
+            userInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            isWaitingForResponse = true;
+            
+            try {
+                // Handle name input
+                if (conversationState === 'asking_name') {
+                    patientName = message;
+                    conversationState = 'asking_symptoms';
+                    
+                    // Ask for symptoms in the selected language
+                    const symptomsQuestion = selectedLanguage === 'Kiswahili' 
+                        ? `Asante ${patientName}. Tafadhali nieleze dalili unazohisi kwa undani.`
+                        : `Thank you ${patientName}. Please describe the symptoms you're experiencing in detail.`;
+                    
+                    addMessage(symptomsQuestion, false);
+                    isWaitingForResponse = false;
+                    hideTypingIndicator();
+                    return;
+                }
+                
+                // Get patient info from form
+                const age = document.getElementById('age')?.value || '';
+                const gender = document.querySelector('input[name="gender"]:checked')?.value || '';
+                const selectedSymptoms = Array.from(document.querySelectorAll('.symptom-card input[type="checkbox"]:checked')).map(cb => cb.value);
+                const painScale = document.getElementById('painScale')?.value || '5';
+                
+                // Prepare request data
+                const requestData = {
+                    message: message,
+                    patientInfo: {
+                        name: patientName || 'User',
+                        age: age,
+                        gender: gender,
+                        language: selectedLanguage,
+                        selectedSymptoms: selectedSymptoms,
+                        painLevel: painScale
+                    },
+                    conversation_id: conversationId
+                };
+                
+                console.log('Sending message to server:', requestData);
+                
+                // Send message to backend
+                const response = await fetch('http://localhost:5000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Server response error:', errorText);
+                    throw new Error(`HTTP error! status: ${response.status}, details: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Response from server:', data);
+                
+                // Update conversation state
+                if (data.status === 'requires_doctor_review') {
+                    // Handle case where doctor review is needed
+                    const reviewMsg = selectedLanguage === 'Kiswahili'
+                        ? 'Dalili zako zinahitaji tathmini ya kitaaluma. Nimewasilisha kesi yako kwa daktari ambaye atachambua hivi karibuni.'
+                        : "Your symptoms require professional evaluation. I've forwarded your case to a doctor who will review it shortly.";
+                    addMessage(reviewMsg, false);
+                    
+                    const recommendations = selectedLanguage === 'Kiswahili'
+                        ? 'Wakati huo, hapa ni mapendekezo ya jumla:\n- Pumzika vya kutosha\n- Kunywa maji mengi\n- Fuatilia dalili zako\n- Tafuta huduma ya matibabu ya haraka ikiwa dalili zinaendelea kuwa mbaya'
+                        : "In the meantime, here are some general recommendations:\n- Get plenty of rest\n- Stay hydrated\n- Monitor your symptoms\n- Seek immediate medical attention if symptoms worsen";
+                    addMessage(recommendations, false);
+                    
+                    // Show doctor review status
+                    const reviewStatus = document.createElement('div');
+                    reviewStatus.className = 'alert alert-info mt-3';
+                    reviewStatus.innerHTML = selectedLanguage === 'Kiswahili'
+                        ? '⏳ Kesi yako iko chini ya ukaguzi wa daktari. Utataarifiwa wakati daktari atakapotoa maoni.'
+                        : '⏳ Your case is under doctor review. You will be notified when a doctor provides feedback.';
+                    document.querySelector('.chat-container').appendChild(reviewStatus);
+                } else if (data.response) {
+                    // Add AI response to chat
+                    addMessage(data.response, false);
+                } else {
+                    // Fallback message
+                    const fallbackMsg = selectedLanguage === 'Kiswahili'
+                        ? 'Samahani, sikuweza kuchambua dalili zako. Tafadhali jaribu tena au wasiliana na daktari.'
+                        : 'Sorry, I was unable to analyze your symptoms. Please try again or contact a doctor.';
+                    addMessage(fallbackMsg, false);
+                }
+                
+                // Update conversation ID if a new one was generated
+                if (data.conversation_id && data.conversation_id !== conversationId) {
+                    conversationId = data.conversation_id;
+                    console.log('New conversation ID:', conversationId);
+                }
+                
+            } catch (error) {
+                console.error('Error sending message:', error);
+                const errorMsg = selectedLanguage === 'Kiswahili'
+                    ? 'Samahani, kumetokea hitilafu. Tafadhali jaribu tena.'
+                    : 'Sorry, I encountered an error. Please try again later.';
+                addMessage(errorMsg, false);
+            } finally {
+                hideTypingIndicator();
+                isWaitingForResponse = false;
+                
+                // Scroll to bottom of chat
+                const chatContainer = document.querySelector('.chat-container');
+                if (chatContainer) {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            }
+        }
+
+
+        // Reset chat function
+        function resetChat() {
+            // Reset conversation state
+            resetConversation();
+            
+            // Clear chat messages
+            const chatContainer = document.querySelector('.chat-container');
+            if (chatContainer) {
+                chatContainer.innerHTML = `
+                    <div class="text-center text-muted p-3" id="initialMessage">
+                        <p id="welcomeMessage">${t('welcome_message')}</p>
+                        <p id="instructionMessage">${t('instruction_message')}</p>
+                    </div>
+                `;
+            }
+            
+            // Clear input
+            const userInput = document.getElementById('userInput');
+            if (userInput) {
+                userInput.value = '';
+            }
+        }
+
+        // Reset form function
+        function resetForm() {
+            // Reset conversation state
+            resetConversation();
+            
+            // Clear form fields
+            document.getElementById('age').value = '';
+            document.querySelectorAll('input[name="gender"]').forEach(radio => {
+                radio.checked = false;
+            });
+            document.getElementById('painScale').value = '5';
+            document.getElementById('duration').value = '';
+            
+            // Clear symptom selections
+            document.querySelectorAll('.symptom-card input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // Clear chat
+            const chatContainer = document.querySelector('.chat-container');
+            if (chatContainer) {
+                chatContainer.innerHTML = `
+                    <div class="text-center text-muted p-3" id="initialMessage">
+                        <p id="welcomeMessage">Hello! I'm your AI health assistant. I'll help analyze your symptoms and provide guidance.</p>
+                        <p id="instructionMessage">Please describe your symptoms in detail, and I'll ask follow-up questions if needed.</p>
+                    </div>
+                `;
+            }
+            
+            // Show language selector and hide other sections
+            const selector = document.getElementById('languageSelector');
+            if (selector) selector.style.display = 'block';
+            
+            const basicInfoSection = document.getElementById('basicInfoSection');
+            if (basicInfoSection) basicInfoSection.style.display = 'none';
+            
+            const aiAssistant = document.getElementById('aiAssistant');
+            if (aiAssistant) aiAssistant.style.display = 'none';
+            
+            // Show the "Done" button and hide AI Diagnosis button
+            const completeBtn = document.getElementById('completeInfoBtn');
+            if (completeBtn) completeBtn.style.display = 'inline-block';
+            
+            const checkSymptomsBtn = document.getElementById('checkSymptomsBtn');
+            if (checkSymptomsBtn) checkSymptomsBtn.style.display = 'none';
+            
+            // Reset form labels to English
+            selectedLanguage = '';
+            updateFormLabels();
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Update pain scale value display
+        document.addEventListener('DOMContentLoaded', function() {
+            const painScale = document.getElementById('painScale');
+            const painValue = document.getElementById('painValue');
+            
+            if (painScale && painValue) {
+                painScale.addEventListener('input', function() {
+                    painValue.textContent = this.value;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

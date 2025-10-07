@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">DANTE MEDICARE</a>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Admin Dashboard</h2>
+            <a href="doctor-portal.html" class="btn btn-secondary">Back to Portal</a>
+        </div>
+
+        <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="doctors-tab" data-bs-toggle="tab" data-bs-target="#doctors" type="button" role="tab">Doctors</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="conversations-tab" data-bs-toggle="tab" data-bs-target="#conversations" type="button" role="tab">Conversations</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="prescriptions-tab" data-bs-toggle="tab" data-bs-target="#prescriptions" type="button" role="tab">Prescriptions</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="appointments-tab" data-bs-toggle="tab" data-bs-target="#appointments" type="button" role="tab">Appointments</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="deleted-tab" data-bs-toggle="tab" data-bs-target="#deleted" type="button" role="tab">Deleted Doctors</button>
+            </li>
+        </ul>
+
+        <div class="tab-content border-start border-end border-bottom p-3 bg-white" id="adminTabsContent">
+            <!-- Doctors Tab -->
+            <div class="tab-pane fade show active" id="doctors" role="tabpanel" aria-labelledby="doctors-tab">
+                <div class="row g-3">
+                    <div class="col-12 col-lg-5">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Add Doctor</h5>
+                                <form id="addDoctorForm" onsubmit="addDoctor(event)">
+                                    <div class="mb-3">
+                                        <label class="form-label">Email (used as username)</label>
+                                        <input type="email" class="form-control" id="newEmail" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Temporary Password</label>
+                                        <input type="text" class="form-control" id="newPassword" value="ChangeMe@123" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Full Name</label>
+                                        <input type="text" class="form-control" id="newName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Specialization</label>
+                                        <input type="text" class="form-control" id="newSpec" value="General Medicine">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">Add Doctor</button>
+                                </form>
+                                <div id="addDoctorMsg" class="mt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-7">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="card-title mb-0">Doctors</h5>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="loadDoctors()">Refresh</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-striped align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Doctor ID</th>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Specialization</th>
+                                                <th>Available</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="doctorsTbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversations Tab -->
+            <div class="tab-pane fade" id="conversations" role="tabpanel" aria-labelledby="conversations-tab">
+                <div class="row g-3">
+                    <div class="col-12 col-lg-5">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="card-title mb-0">Conversation Threads</h5>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="loadThreads()">Refresh</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-striped align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Patient</th>
+                                                <th>Doctor ID</th>
+                                                <th>Last Message</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="threadsTbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-7">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Messages: <span id="activePatient"></span></h5>
+                                <div id="messagesBox" class="border rounded p-3" style="height: 420px; overflow-y: auto; background:#f8f9fa;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescriptions Tab -->
+            <div class="tab-pane fade" id="prescriptions" role="tabpanel" aria-labelledby="prescriptions-tab">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title mb-0">Prescription History</h5>
+                            <button class="btn btn-outline-primary btn-sm" onclick="loadPrescriptions()">Refresh</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Patient</th>
+                                        <th>Symptoms</th>
+                                        <th>Diagnosis</th>
+                                        <th>Medications</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="prescriptionsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments Tab -->
+            <div class="tab-pane fade" id="appointments" role="tabpanel" aria-labelledby="appointments-tab">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title mb-0">Appointments</h5>
+                            <button class="btn btn-outline-primary btn-sm" onclick="loadAppointments()">Refresh</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Email</th>
+                                        <th>Branch</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointmentsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="deleted" role="tabpanel" aria-labelledby="deleted-tab">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0">Deleted Doctors</h5>
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadDeletedDoctors()">Refresh</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Doctor ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Specialization</th>
+                                    <th>Deleted At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deletedTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:5000';
+
+        // Doctors
+        async function loadDoctors() {
+            const tbody = document.getElementById('doctorsTbody');
+            tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+            try {
+                const res = await fetch(`${API}/api/doctors`);
+                const doctors = await res.json();
+                if (!Array.isArray(doctors) || doctors.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">No doctors found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = doctors.map(d => {
+                    const badge = d.available ? '<span class="badge bg-success">Available</span>' : '<span class="badge bg-secondary">Not Available</span>';
+                    return `
+                        <tr>
+                            <td><span class=\"badge bg-dark\">${d.doctor_code || (String(d.id).padStart(3,'0'))}</span></td>
+                            <td>${d.name}</td>
+                            <td>${d.email || d.username}</td>
+                            <td>${d.specialization || ''}</td>
+                            <td>${badge}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-success me-2" onclick="toggleAvailability(${d.id}, ${!d.available})">${d.available ? 'Mark Unavailable' : 'Mark Available'}</button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteDoctor(${d.id})">Delete</button>
+                            </td>
+                        </tr>`;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5">Error loading doctors.</td></tr>';
+            }
+        }
+
+        async function addDoctor(e) {
+            e.preventDefault();
+            const email = document.getElementById('newEmail').value.trim();
+            const password = document.getElementById('newPassword').value.trim();
+            const name = document.getElementById('newName').value.trim();
+            const specialization = document.getElementById('newSpec').value.trim();
+            const msgEl = document.getElementById('addDoctorMsg');
+            msgEl.textContent = '';
+            try {
+                const resp = await fetch(`${API}/api/doctors`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, name, specialization })
+                });
+                let data = null;
+                try { data = await resp.json(); } catch(e) {}
+                if (resp.ok && data && data.success) {
+                    const status = data.email_sent ? 'Doctor added and notified by email.' : 'Doctor added. Email not sent (check SMTP settings).';
+                    msgEl.innerHTML = `<div class=\"alert ${data.email_sent ? 'alert-success' : 'alert-warning'}\">${status}</div>`;
+                    document.getElementById('addDoctorForm').reset();
+                    loadDoctors();
+                } else {
+                    const bodyText = data?.error || (await (async()=>{ try { return await resp.text(); } catch(e){ return ''; } })());
+                    msgEl.innerHTML = `<div class=\"alert alert-danger\">${bodyText || 'Failed to add doctor'}</div>`;
+                }
+            } catch (e) {
+                msgEl.innerHTML = '<div class="alert alert-danger">Network error adding doctor.</div>';
+            }
+        }
+
+        async function toggleAvailability(id, available) {
+            try {
+                await fetch(`${API}/api/doctors/${id}/availability`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ available })
+                });
+                loadDoctors();
+            } catch (e) {}
+        }
+
+        async function deleteDoctor(id) {
+            if (!confirm('Delete this doctor?')) return;
+            try {
+                await fetch(`${API}/api/doctors/${id}`, { method: 'DELETE' });
+                loadDoctors();
+            } catch (e) {}
+        }
+
+        async function loadDeletedDoctors() {
+            const tbody = document.getElementById('deletedTbody');
+            tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+            try {
+                const res = await fetch(`${API}/api/deleted-doctors`);
+                const list = await res.json();
+                if (!Array.isArray(list) || list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">Empty.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(d => `
+                    <tr>
+                        <td><span class="badge bg-dark">${d.doctor_code || (String(d.id).padStart(3,'0'))}</span></td>
+                        <td>${d.name}</td>
+                        <td>${d.email || d.username}</td>
+                        <td>${d.specialization || ''}</td>
+                        <td>${d.deleted_at ? new Date(d.deleted_at).toLocaleString() : ''}</td>
+                    </tr>`).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5">Error loading.</td></tr>';
+            }
+        }
+
+        // Conversations
+        async function loadThreads() {
+            const tbody = document.getElementById('threadsTbody');
+            tbody.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+            try {
+                const res = await fetch(`${API}/api/conversations`);
+                const threads = await res.json();
+                if (!Array.isArray(threads) || threads.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">No conversations found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = threads.map(t => {
+                    const time = t.last_message_time ? new Date(t.last_message_time).toLocaleString() : '';
+                    return `
+                        <tr>
+                            <td>${t.patient_name}</td>
+                            <td>${t.doctor_id ?? ''}</td>
+                            <td>${time}</td>
+                            <td><button class="btn btn-sm btn-outline-primary" onclick="openThread('${encodeURIComponent(t.patient_name)}','${t.patient_name.replace(/'/g, "&#39;")}')">Open</button></td>
+                        </tr>`;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="4">Error loading conversations.</td></tr>';
+            }
+        }
+
+        async function openThread(encodedPatient, displayName) {
+            document.getElementById('activePatient').textContent = displayName;
+            const box = document.getElementById('messagesBox');
+            box.innerHTML = 'Loading...';
+            try {
+                const res = await fetch(`${API}/api/conversations/${encodedPatient}`);
+                const msgs = await res.json();
+                if (!Array.isArray(msgs) || msgs.length === 0) {
+                    box.innerHTML = '<div class="text-muted">No messages.</div>';
+                    return;
+                }
+                box.innerHTML = msgs.map(m => {
+                    const time = m.timestamp ? new Date(m.timestamp).toLocaleString() : '';
+                    const who = m.sender_type === 'doctor' ? 'Doctor' : m.patient_name;
+                    const style = m.sender_type === 'doctor' ? 'background:#0d6efd;color:#fff; margin-left:auto;' : 'background:#e9ecef;';
+                    return `<div class="rounded p-2 mb-2" style="max-width:70%; ${style}">
+                        <div class="fw-bold mb-1">${who}</div>
+                        <div>${m.message}</div>
+                        <div class="small text-muted mt-1">${time}</div>
+                    </div>`;
+                }).join('');
+                box.scrollTop = box.scrollHeight;
+            } catch (e) {
+                box.innerHTML = '<div class="text-danger">Error loading messages.</div>';
+            }
+        }
+
+        // Prescriptions
+        async function loadPrescriptions() {
+            const tbody = document.getElementById('prescriptionsTbody');
+            tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+            try {
+                const res = await fetch(`${API}/api/admin/prescriptions`);
+                const list = await res.json();
+                if (!Array.isArray(list) || list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">No data.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(p => `
+                    <tr>
+                        <td>${p.created_at ? new Date(p.created_at).toLocaleString() : ''}</td>
+                        <td>${p.patient_name}</td>
+                        <td style="white-space: pre-wrap;">${p.symptoms || ''}</td>
+                        <td>${p.diagnosis || ''}</td>
+                        <td style="white-space: pre-wrap;">${p.medications || ''}</td>
+                    </tr>`).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5">Error loading prescriptions.</td></tr>';
+            }
+        }
+
+        // Appointments
+        async function loadAppointments() {
+            const tbody = document.getElementById('appointmentsTbody');
+            tbody.innerHTML = '<tr><td colspan="6">Loading...</td></tr>';
+            try {
+                const res = await fetch(`${API}/api/appointments`);
+                const appts = await res.json();
+                if (!Array.isArray(appts) || appts.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6">No appointments.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = appts.map(a => {
+                    const badgeCls = a.status === 'pending' ? 'bg-warning' : (a.status === 'confirmed' ? 'bg-success' : (a.status === 'cancelled' ? 'bg-danger' : 'bg-secondary'));
+                    return `
+                        <tr>
+                            <td>${a.patient_name}</td>
+                            <td>${a.patient_email}</td>
+                            <td>${a.hospital_branch}</td>
+                            <td>${a.appointment_date}</td>
+                            <td>${a.appointment_time || ''}</td>
+                            <td><span class="badge ${badgeCls}">${a.status}</span></td>
+                        </tr>`;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="6">Error loading appointments.</td></tr>';
+            }
+        }
+
+        // Initialize defaults
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDoctors();
+            // Lazy-load other tabs on click
+            document.getElementById('conversations-tab').addEventListener('click', () => loadThreads());
+            document.getElementById('prescriptions-tab').addEventListener('click', () => loadPrescriptions());
+            document.getElementById('appointments-tab').addEventListener('click', () => loadAppointments());
+            document.getElementById('deleted-tab').addEventListener('click', () => loadDeletedDoctors());
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

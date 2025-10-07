@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP Shah Hospital Appointment Booking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            margin-top: 20px;
+        }
+        h2 {
+            text-align: center;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            margin-top: 15px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .navbar {
+            width: 100%;
+            background-color: #007bff;
+            padding: 10px 0;
+            text-align: center;
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            display: inline-block;
+        }
+        .navbar a:hover {
+            background-color: #0056b3;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="symptoms.html">Check Symptoms</a>
+        <a href="appointments.html">Book Appointment</a>
+        <a href="patient-chat.html">Patient Chat</a>
+    </nav>
+    <div class="container">
+        <h2>Book an Appointment </h2>
+        <form id="appointmentForm" onsubmit="bookAppointment(event)">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="branch">Select Hospital Branch:</label>
+            <select id="branch" name="branch" required>
+                <option value="">-- Choose Branch --</option>
+                <option value="main">Main Hospital</option>
+                <option value="village">Village Medical Centre</option>
+                <option value="ruiru">Ruiru Medical Centre</option>
+                <option value="ongata">Ongata Rongai Medical Centre</option>
+                <option value="westlands">Westlands Clinic</option>
+            </select>
+
+            <label for="date">Appointment Date:</label>
+            <input type="date" id="date" name="date" required>
+
+            <label for="time">Preferred Time:</label>
+            <select id="time" name="time" required>
+                <option value="">-- Choose Time --</option>
+                <option value="09:00">09:00 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="14:00">02:00 PM</option>
+                <option value="15:00">03:00 PM</option>
+                <option value="16:00">04:00 PM</option>
+            </select>
+
+            <button type="submit">Book Appointment</button>
+            <p style="font-size: 12px; color: #555; margin-top: 8px;">You will receive a confirmation email/SMS if configured.</p>
+        </form>
+        
+        <div id="message" style="margin-top: 20px; text-align: center; display: none;"></div>
+    </div>
+
+    <script>
+        async function bookAppointment(event) {
+            event.preventDefault();
+            
+            const formData = {
+                patient_name: document.getElementById('name').value,
+                patient_email: document.getElementById('email').value,
+                hospital_branch: document.getElementById('branch').value,
+                appointment_date: document.getElementById('date').value,
+                appointment_time: document.getElementById('time').value
+            };
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/book-appointment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                const messageDiv = document.getElementById('message');
+                messageDiv.style.display = 'block';
+                
+                if (data.success) {
+                    messageDiv.innerHTML = `<div style="color: green; padding: 10px; background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px;">
+                        <strong>Success!</strong> ${data.message}<br>
+                        Appointment ID: ${data.appointment_id}
+                    </div>`;
+                    
+                    // Clear the form
+                    document.getElementById('appointmentForm').reset();
+                } else {
+                    messageDiv.innerHTML = `<div style="color: red; padding: 10px; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px;">
+                        <strong>Error:</strong> ${data.error}
+                    </div>`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                const messageDiv = document.getElementById('message');
+                messageDiv.style.display = 'block';
+                messageDiv.innerHTML = `<div style="color: red; padding: 10px; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px;">
+                    <strong>Error:</strong> Failed to book appointment. Please try again.
+                </div>`;
+            }
+        }
+    </script>
+</body>
+</html>
